@@ -191,7 +191,7 @@ private:
     std::unique_ptr<Sink> sink_;
     Level ML_ = Level::Debug;
     std::vector<std::unique_ptr<RecordBase>> records_;
-}
+};
 
 struct log {
     static Logger& instance() {

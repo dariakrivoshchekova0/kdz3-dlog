@@ -9,4 +9,5 @@ cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release && cmake --build build-re
 Запуск программы
 ```
 ./build-debug/demo
+./build-release/demo
 ```
