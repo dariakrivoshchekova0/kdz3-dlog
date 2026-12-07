@@ -29,7 +29,7 @@ constexpr std::size_t countPlaceholders(std::string_view s) {
     return count;
 }
 
-inline const char* WriteLevel(Level level) {
+inline const char* writeLevel(Level level) {
     switch (level) {
         case Level::Debug: return "DEBUG";
         case Level::Info:  return "INFO";
@@ -88,15 +88,16 @@ public:
 };
 
 class ConsoleSink : public Sink { 
+public:
     void write(Level level, const std::string& message) override {
-        std::cout<<'['<<WriteLevel(level)<<"] "<<message<<'\n';
+        std::cout<<'['<<writeLevel(level)<<"] "<<message<<'\n';
     }
 };
 
 class StringSink : public Sink { 
 public:
     void write(Level level, const std::string& message) override {
-        strs_.push_back(std::string("[")+WriteLevel(level)+"] "+message);
+        strs_.push_back(std::string("[")+writeLevel(level)+"] "+message);
     }
     const std::vector<std::string>& lines() const {
         return strs_;
@@ -183,14 +184,14 @@ public:
 private:
     template <typename Fmt, typename... Args>
     void log(Level level, Fmt, Args&&... args) {
-        static_assert(countPlaceholders(Fmt::str()) == sizeof...(Args), "does not match number of {} in format string");
+        static_assert(countPlaceholders(Fmt::str()) == sizeof...(Args), "number of arguments does not match number of {} in format string");
         if (static_cast<int>(level) < static_cast<int>(ML_)) { return; }
         records_.push_back(std::make_unique<Record<Fmt, std::decay_t<Args>...>>(level, std::forward<Args>(args)...));
     }
     std::unique_ptr<Sink> sink_;
     Level ML_ = Level::Debug;
     std::vector<std::unique_ptr<RecordBase>> records_;
-};
+}
 
 struct log {
     static Logger& instance() {
@@ -216,4 +217,4 @@ struct log {
     }
     static void flush() { instance().flush(); }
 };
-} 
+} // namespace dlog
